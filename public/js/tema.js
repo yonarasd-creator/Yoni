@@ -24,20 +24,27 @@ function openLogo(id){
  o.onclick=e=>{if(e.target===o)return close();const n=e.target.closest('.lgn');if(n)return go(+n.dataset.d);if(e.target.closest('.lgx'))return close();if(e.target.closest('.lgs'))pick()};
  show();sb.focus();
 }
-const DT={...PRE[0].t,fx:'',r:12,fs:15,dim:30,op:80,bl:0,m:'',p:false,lg:'varsayilan',fxk:false,kd:true,kl:['zencefil']};let TH={...DT},bgUrl=null,raf=0,sy=0;
+const DT={...PRE[0].t,fx:'',r:12,fs:15,dim:30,op:80,bl:0,m:'',p:false,lg:'varsayilan',fxk:false,kar:'oto',kd:true,kl:['zencefil']};let TH={...DT},bgUrl=null,raf=0,sy=0;
 const HEXR=/^#[0-9a-f]{6}$/i;
 function applyVars(th){
  const R=document.documentElement,st=R.style,op=(th.m||th.fx)?th.op:100;
  st.setProperty('--a',th.a);st.setProperty('--bg',th.c);st.setProperty('--bgs',th.c);st.setProperty('--t',th.x);
  st.setProperty('--s',`color-mix(in srgb, ${th.s} ${op}%, transparent)`);st.setProperty('--m',`color-mix(in srgb, ${th.x} 55%, ${th.c})`);
  st.setProperty('--r',th.r+'px');st.setProperty('--fs',th.fs+'px');st.setProperty('--dim',th.dim/100);st.setProperty('--bl',th.bl+'px');
- startFx(th.fxk?'':th.fx);R.classList.toggle('fx',!!th.fx);R.classList.toggle('bl',th.bl>0);document.querySelector('meta[name=theme-color]').content=th.c;applyLogo(th);window.Kedi&&Kedi.sync(th)}
+ startFx(fxKind(th));R.classList.toggle('fx',!!th.fx);R.classList.toggle('bl',th.bl>0);document.querySelector('meta[name=theme-color]').content=th.c;applyLogo(th);window.Kedi&&Kedi.sync(th)}
 async function setBg(th){
- const bg=$('#bg');bg.innerHTML='<i></i>';startFx(th.fxk?'':th.fx);if(bgUrl){URL.revokeObjectURL(bgUrl);bgUrl=null}
+ const bg=$('#bg');bg.innerHTML='<i></i>';startFx(fxKind(th));if(bgUrl){URL.revokeObjectURL(bgUrl);bgUrl=null}
  if(!th.m)return;const b=await get('blobs','bg:media');if(!b){TH.m='';applyVars(TH);return}
  bgUrl=URL.createObjectURL(b.blob);const e=document.createElement(th.m=='video'?'video':'img');e.src=bgUrl;
  if(th.m=='video'){e.muted=e.loop=e.playsInline=true;e.disablePictureInPicture=true;e.preload='auto';vidPlay(e)}
  bg.prepend(e)}
+// Yılbaşı dönemi (15 Aralık – 6 Ocak): kar herkeste kendiliğinden başlar; Ayarlar > Görünüm'den 'Kapalı' yapılabilir
+const yilbasiDonemi=()=>{const n=new Date(),m=n.getMonth(),d=n.getDate();return m==11&&d>=15||m==0&&d<=6};
+function fxKind(th){
+ if(th.fx=='yil')return th.fxk?'':'yil';
+ if(th.fx&&th.fxk)return '';
+ if(th.fx)return th.fx;
+ return th.kar=='acik'||(th.kar!='kapali'&&yilbasiDonemi())?'yil':''}
 const calm=()=>TH.p||matchMedia('(prefers-reduced-motion: reduce)').matches;
 const vidPlay=v=>{if(!calm()&&!document.hidden)v.play().catch(()=>{});else v.pause()};
 document.addEventListener('visibilitychange',()=>{const v=$('#bg video');v&&vidPlay(v)});
@@ -57,6 +64,8 @@ function vTheme(){
  <h4>Görünüm</h4>${r('r','Köşe yuvarlaklığı',0,28)}${r('fs','Yazı boyutu',13,19)}
  <h4>Arka plan görseli / videosu</h4><button class="btn g" id="bu">📷 Görsel veya video seç</button> <button class="btn g" id="br">Kaldır</button><input type="file" id="bf" accept="image/*,video/mp4,video/webm" hidden>
  ${r('dim','Karartma',0,80)}${r('op','Panel opaklığı',30,100)}${r('bl','Bulanıklık (yavaşlatabilir)',0,20)}
+ <label class="f">Kar yağışı<select data-k="kar"><option value="oto"${TH.kar=='oto'?' selected':''}>Otomatik (Yılbaşı dönemi)</option><option value="acik"${TH.kar=='acik'?' selected':''}>Her zaman</option><option value="kapali"${TH.kar=='kapali'?' selected':''}>Kapalı</option></select></label>
+ <p class="muted" style="font-size:13px">Kar yağarken yığının üstünde basılı tutup bekle: kartopu olur. Sürükleyip bırakınca fırlar, kedilere atabilirsin. Hızlıca sürüklersen kar dağılır.</p>
  <label class="f">Tema efektini kapat (kar / kıvılcım)<input type="checkbox" data-k="fxk" ${TH.fxk?'checked':''}></label>
  <label class="f">Video hareketsiz (pil tasarrufu)<input type="checkbox" data-k="p" ${TH.p?'checked':''}></label>
  <p class="muted" style="font-size:13px">Arka plan dosyası yalnızca bu cihazda saklanır; renkler ve ayarlar hesabına kaydedilir. Uygulama arka plana geçince video otomatik durur.</p>
@@ -132,30 +141,44 @@ async function loadOzel(){
   if((lsGet('ozel')||[]).length)Kedi.sync(TH)}catch{}}
 
 // ---- Yılbaşı efekti: yağan kar yere birikir; fareyi basılı tutup kar yığınının üstünde sürükleyince kar dağılır
-let yC=null,yRaf=0,yF=[],yS=[],yPile=[],yDown=false,yPx=-999,yPy=-999,yLast=0;
+let yC=null,yRaf=0,yF=[],yS=[],yPile=[],yDown=false,yPx=-999,yPy=-999,yLast=0,yMode='',yDT=0,yS0=null,yBall=null,yB=[],yHist=[],yNoClk=false;
 const YCOL=4;
 function yBase(){const b=document.getElementById('bar');return b&&b.offsetHeight?b.getBoundingClientRect().top:innerHeight}
 function ySize(){if(!yC)return;yC.width=innerWidth;yC.height=innerHeight;const n=Math.ceil(innerWidth/YCOL)+2,o=yPile;yPile=Array.from({length:n},(_,i)=>o[i]||0)}
-function yMove(e){yPx=e.clientX;yPy=e.clientY;if(yDown)yScatter()}
-function yDn(e){if(e.button===0){yDown=true;yPx=e.clientX;yPy=e.clientY;yScatter()}}
-function yUp(){yDown=false}
+function yMove(e){yPx=e.clientX;yPy=e.clientY;const n=performance.now();yHist.push([n,yPx,yPy]);while(yHist.length>2&&yHist[0][0]<n-120)yHist.shift();
+ if(!yDown)return;
+ if(yMode=='wait'&&Math.hypot(yPx-yS0.x,yPy-yS0.y)>10)yMode='scatter';
+ if(yMode=='scatter'){yNoClk=true;yScatter()}else if(yMode=='ball'&&yBall){yBall.x=yPx;yBall.y=yPy}}
+function yDn(e){if(e.button!==0)return;yPx=e.clientX;yPy=e.clientY;
+ const base=yBase(),c=Math.min(yPile.length-1,Math.max(0,yPx/YCOL|0));
+ if(yPy<base-yPile[c]-60||yPy>base+2)return; // yalnızca kar yığınının bulunduğu bölge
+ yDown=true;yMode='wait';yDT=performance.now();yS0={x:yPx,y:yPy};yHist=[[yDT,yPx,yPy]]}
+function yUp(){
+ if(yMode=='ball'&&yBall){const h=yHist,f=h[0],l=h[h.length-1],dt=Math.max(16,l[0]-f[0]);let vx=(l[1]-f[1])/dt*16.7,vy=(l[2]-f[2])/dt*16.7;const m=Math.hypot(vx,vy);
+  if(m>26){vx*=26/m;vy*=26/m}else if(m<2.5){vx=(Math.random()-.5)*2;vy=-7}
+  yBall.vx=vx;yBall.vy=vy;yB.push(yBall);yBall=null}
+ yDown=false;yMode='';setTimeout(()=>{yNoClk=false},60)}
+function yClk(e){if(yNoClk){e.stopPropagation();e.preventDefault();yNoClk=false}}
+function yBurst(x,y,n){for(let i=0;i<n&&yS.length<600;i++)yS.push({x,y,vx:(Math.random()-.5)*5,vy:-Math.random()*4,r:.8+Math.random()*1.8,a:.9})}
 function yScatter(){ // imlecin altındaki kar yığınını savur
  const base=yBase(),R=70,c0=Math.max(0,Math.floor((yPx-R)/YCOL)),c1=Math.min(yPile.length-1,Math.ceil((yPx+R)/YCOL));
  for(let c=c0;c<=c1;c++){const cx=c*YCOL,top=base-yPile[c];if(yPile[c]<=.5||Math.abs(yPy-top)>R*.9&&yPy<top-R*.4)continue;
   const dx=cx-yPx,k=1-Math.min(1,Math.abs(dx)/R);if(k<=0)continue;
   const take=Math.min(yPile[c],1.6+k*3.2);yPile[c]-=take;
   if(yS.length<500&&Math.random()<.8)yS.push({x:cx+Math.random()*YCOL,y:top,vx:(dx/R)*3+(Math.random()-.5)*2.4,vy:-(1.5+Math.random()*4.5)*k-.6,r:.8+Math.random()*1.6,a:.9})}
- // yığının altında (üstünde değilse) havadaki karları da it
  for(const f of yF){const dx=f.x-yPx,dy=f.y-yPy;if(dx*dx+dy*dy<R*R){f.vx=(f.vx||0)+dx*.04;f.vy=-1}}
 }
+function yBallDraw(x,b){const g=x.createRadialGradient(b.x-b.r*.3,b.y-b.r*.3,b.r*.1,b.x,b.y,b.r);g.addColorStop(0,'#fff');g.addColorStop(1,'#cfe0f0');x.fillStyle=g;x.beginPath();x.arc(b.x,b.y,b.r,0,6.283);x.fill();x.strokeStyle='rgba(150,185,220,.6)';x.lineWidth=1;x.stroke()}
 function startYil(){
  if(yC)return;yC=document.createElement('canvas');yC.setAttribute('aria-hidden','true');yC.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:30';
  document.body.appendChild(yC);yPile=[];ySize();
  const mk=top=>({x:Math.random()*innerWidth,y:top?-8-Math.random()*40:Math.random()*innerHeight,r:.9+Math.random()*2.1,v:.35+Math.random()*.9,s:Math.random()*6.28,a:.5+Math.random()*.5,vx:0,vy:0});
  yF=Array.from({length:Math.round(Math.min(260,innerWidth/5))},()=>mk(false));yS=[];
- window.addEventListener('resize',ySize);window.addEventListener('pointermove',yMove,{passive:true});window.addEventListener('pointerdown',yDn,{passive:true});window.addEventListener('pointerup',yUp);window.addEventListener('blur',yUp);
+ window.addEventListener('resize',ySize);window.addEventListener('pointermove',yMove,{passive:true});window.addEventListener('pointerdown',yDn,{passive:true});window.addEventListener('pointerup',yUp);window.addEventListener('blur',yUp);window.addEventListener('click',yClk,true);
  const loop=t=>{yRaf=requestAnimationFrame(loop);if(document.hidden||t-yLast<16)return;const dt=Math.min((t-yLast)/16.7,3);yLast=t;
   const x=yC.getContext('2d'),w=yC.width,h=yC.height,base=yBase();x.clearRect(0,0,w,h);
+  if(yDown&&yMode=='wait'&&t-yDT>220){yMode='ball';yNoClk=true;yBall={x:yPx,y:yPy,r:3,vx:0,vy:0,t0:t};const c=Math.min(yPile.length-1,Math.max(0,yPx/YCOL|0));for(let k=-4;k<=4;k++)if(yPile[c+k]!==undefined)yPile[c+k]=Math.max(0,yPile[c+k]-2.5)}
+  if(yBall){yBall.r=Math.min(13,3+(t-yBall.t0)/70)}
   const MAXP=Math.min(70,h*.09);
   for(const f of yF){f.y+=f.v*dt+(f.vy||0)*dt;f.x+=(Math.sin(t/1500+f.s)*.35+(f.vx||0))*dt;f.vx*=.95;f.vy=(f.vy||0)*.9;
    const c=Math.min(yPile.length-1,Math.max(0,f.x/YCOL|0));
@@ -167,9 +190,16 @@ function startYil(){
   for(let i=yS.length-1;i>=0;i--){const p=yS[i];p.vy+=.14*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.a-=.012*dt;
    if(p.a<=0||p.y>base+4){yS.splice(i,1);continue}
    x.fillStyle='rgba(255,255,255,'+p.a.toFixed(2)+')';x.beginPath();x.arc(p.x,p.y,p.r,0,6.283);x.fill()}
+  for(let i=yB.length-1;i>=0;i--){const b=yB[i];b.vy+=.38*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;
+   const c=Math.min(yPile.length-1,Math.max(0,b.x/YCOL|0));
+   if(window.Kedi&&Kedi.hit&&Kedi.hit(b.x,b.y)){yBurst(b.x,b.y,16);yB.splice(i,1);continue}
+   if(b.y>=base-yPile[c]&&b.vy>0){yBurst(b.x,base-yPile[c],12);for(let k=-3;k<=3;k++)if(yPile[c+k]!==undefined&&yPile[c+k]<MAXP)yPile[c+k]+=b.r*.25;yB.splice(i,1);continue}
+   if(b.x<-40||b.x>w+40||b.y>h+40){yB.splice(i,1);continue}
+   yBallDraw(x,b)}
+  if(yBall)yBallDraw(x,yBall);
   // yığını yumuşatıp çiz
   for(let c=1;c<yPile.length-1;c++){const a=(yPile[c-1]+yPile[c]*2+yPile[c+1])/4;yPile[c]+=(a-yPile[c])*.25}
   x.beginPath();x.moveTo(0,base);for(let c=0;c<yPile.length;c++)x.lineTo(c*YCOL,base-yPile[c]);x.lineTo(w,base);x.closePath();
   const g=x.createLinearGradient(0,base-MAXP,0,base);g.addColorStop(0,'rgba(255,255,255,.96)');g.addColorStop(1,'rgba(205,224,240,.9)');x.fillStyle=g;x.fill()};
  yRaf=requestAnimationFrame(loop)}
-function stopYil(){if(!yC)return;cancelAnimationFrame(yRaf);yRaf=0;yC.remove();yC=null;yF=[];yS=[];yPile=[];window.removeEventListener('resize',ySize);window.removeEventListener('pointermove',yMove);window.removeEventListener('pointerdown',yDn);window.removeEventListener('pointerup',yUp);window.removeEventListener('blur',yUp)}
+function stopYil(){if(!yC)return;cancelAnimationFrame(yRaf);yRaf=0;yC.remove();yC=null;yF=[];yS=[];yPile=[];window.removeEventListener('resize',ySize);window.removeEventListener('pointermove',yMove);window.removeEventListener('pointerdown',yDn);window.removeEventListener('pointerup',yUp);window.removeEventListener('blur',yUp);window.removeEventListener('click',yClk,true);yB=[];yBall=null;yDown=false;yMode=''}
