@@ -1,7 +1,7 @@
 // Tema sistemi, logo seçimi, arka plan
 // Not: klasik betik; tüm dosyalar aynı genel kapsamı paylaşır, yükleme sırası index.html'deki sıradır.
 // ================= Tema sistemi =================
-const PRE=[{n:'Gece',t:{a:'#1db6a0',c:'#111111',s:'#1c1c1e',x:'#f2f2f2'}},{n:'Mor',t:{a:'#a78bfa',c:'#14101f',s:'#211a33',x:'#f1ecff'}},{n:'Okyanus',t:{a:'#38bdf8',c:'#0b1622',s:'#12263a',x:'#e8f4ff'}},{n:'Gün batımı',t:{a:'#fb923c',c:'#1a1210',s:'#2a1c18',x:'#fff1e8'}},{n:'Açık',t:{a:'#0d9488',c:'#f4f4f5',s:'#ffffff',x:'#18181b'}},{n:'Siyah',t:{a:'#ffffff',c:'#000000',s:'#141414',x:'#ffffff'}},{n:'Muify',t:{a:'#f59e0b',c:'#150c24',s:'#2a1a44',x:'#f6efff'}},{n:'Kuzeyin Kışı',t:{a:'#9cc7e8',c:'#0c1118',s:'#16202b',x:'#eaf2f8',r:10,op:58,fx:'kar',kd:true,kl:['kurtgri','kurtbeyaz','kurtkara']}},{n:'Kızıl Ejderhalar',t:{a:'#e0562e',c:'#120a09',s:'#241512',x:'#f7ece6',r:10,op:58,fx:'kor',kd:true,kl:['ejderkizil','ejderkara','ejderaltin']}}];
+const PRE=[{n:'Gece',t:{a:'#1db6a0',c:'#111111',s:'#1c1c1e',x:'#f2f2f2'}},{n:'Mor',t:{a:'#a78bfa',c:'#14101f',s:'#211a33',x:'#f1ecff'}},{n:'Okyanus',t:{a:'#38bdf8',c:'#0b1622',s:'#12263a',x:'#e8f4ff'}},{n:'Gün batımı',t:{a:'#fb923c',c:'#1a1210',s:'#2a1c18',x:'#fff1e8'}},{n:'Açık',t:{a:'#0d9488',c:'#f4f4f5',s:'#ffffff',x:'#18181b'}},{n:'Siyah',t:{a:'#ffffff',c:'#000000',s:'#141414',x:'#ffffff'}},{n:'Muify',t:{a:'#f59e0b',c:'#150c24',s:'#2a1a44',x:'#f6efff'}},{n:'Kuzeyin Kışı',t:{a:'#9cc7e8',c:'#0c1118',s:'#16202b',x:'#eaf2f8',r:10,op:58,fx:'kar',kd:true,kl:['kurtgri','kurtbeyaz','kurtkara']}},{n:'Yılbaşı',t:{a:'#e5484d',c:'#0c1a14',s:'#152a20',x:'#f5f8f5',r:12,op:70,fx:'yil',kd:true,kl:['zencefil']}},{n:'Kızıl Ejderhalar',t:{a:'#e0562e',c:'#120a09',s:'#241512',x:'#f7ece6',r:10,op:58,fx:'kor',kd:true,kl:['ejderkizil','ejderkara','ejderaltin']}}];
 // Yeni logo eklemek için dosyayı public/logos/ klasörüne koy, buraya bir satır ekle: {id:'benim',f:'logos/dosya.png'}
 const LOGOS=[{id:'varsayilan',f:'icon.png'},{id:'logo-1',f:'logos/logo-1.png'},{id:'logo-2',f:'logos/logo-2.png'},{id:'logo-3',f:'logos/logo-3.png'},{id:'logo-4',f:'logos/logo-4.png'},{id:'logo-5',f:'logos/logo-5.png'},{id:'logo-6',f:'logos/logo-6.png'},{id:'logo-7',f:'logos/logo-7.png'}];
 function applyLogo(th){const L=LOGOS.find(l=>l.id==th.lg)||LOGOS[0];const ic=document.querySelector('link[rel=icon]'),ap=document.querySelector('link[rel=apple-touch-icon]'),b=document.getElementById('brand');ic&&(ic.href=L.f);ap&&(ap.href=L.f);b&&(b.src=L.f)}
@@ -24,16 +24,16 @@ function openLogo(id){
  o.onclick=e=>{if(e.target===o)return close();const n=e.target.closest('.lgn');if(n)return go(+n.dataset.d);if(e.target.closest('.lgx'))return close();if(e.target.closest('.lgs'))pick()};
  show();sb.focus();
 }
-const DT={...PRE[0].t,fx:'',r:12,fs:15,dim:30,op:80,bl:0,m:'',p:false,lg:'varsayilan',kd:true,kl:['zencefil']};let TH={...DT},bgUrl=null,raf=0,sy=0;
+const DT={...PRE[0].t,fx:'',r:12,fs:15,dim:30,op:80,bl:0,m:'',p:false,lg:'varsayilan',fxk:false,kd:true,kl:['zencefil']};let TH={...DT},bgUrl=null,raf=0,sy=0;
 const HEXR=/^#[0-9a-f]{6}$/i;
 function applyVars(th){
  const R=document.documentElement,st=R.style,op=(th.m||th.fx)?th.op:100;
  st.setProperty('--a',th.a);st.setProperty('--bg',th.c);st.setProperty('--bgs',th.c);st.setProperty('--t',th.x);
  st.setProperty('--s',`color-mix(in srgb, ${th.s} ${op}%, transparent)`);st.setProperty('--m',`color-mix(in srgb, ${th.x} 55%, ${th.c})`);
  st.setProperty('--r',th.r+'px');st.setProperty('--fs',th.fs+'px');st.setProperty('--dim',th.dim/100);st.setProperty('--bl',th.bl+'px');
- startFx(th.fx);R.classList.toggle('fx',!!th.fx);R.classList.toggle('bl',th.bl>0);document.querySelector('meta[name=theme-color]').content=th.c;applyLogo(th);window.Kedi&&Kedi.sync(th)}
+ startFx(th.fxk?'':th.fx);R.classList.toggle('fx',!!th.fx);R.classList.toggle('bl',th.bl>0);document.querySelector('meta[name=theme-color]').content=th.c;applyLogo(th);window.Kedi&&Kedi.sync(th)}
 async function setBg(th){
- const bg=$('#bg');bg.innerHTML='<i></i>';startFx(th.fx);if(bgUrl){URL.revokeObjectURL(bgUrl);bgUrl=null}
+ const bg=$('#bg');bg.innerHTML='<i></i>';startFx(th.fxk?'':th.fx);if(bgUrl){URL.revokeObjectURL(bgUrl);bgUrl=null}
  if(!th.m)return;const b=await get('blobs','bg:media');if(!b){TH.m='';applyVars(TH);return}
  bgUrl=URL.createObjectURL(b.blob);const e=document.createElement(th.m=='video'?'video':'img');e.src=bgUrl;
  if(th.m=='video'){e.muted=e.loop=e.playsInline=true;e.disablePictureInPicture=true;e.preload='auto';vidPlay(e)}
@@ -57,6 +57,7 @@ function vTheme(){
  <h4>Görünüm</h4>${r('r','Köşe yuvarlaklığı',0,28)}${r('fs','Yazı boyutu',13,19)}
  <h4>Arka plan görseli / videosu</h4><button class="btn g" id="bu">📷 Görsel veya video seç</button> <button class="btn g" id="br">Kaldır</button><input type="file" id="bf" accept="image/*,video/mp4,video/webm" hidden>
  ${r('dim','Karartma',0,80)}${r('op','Panel opaklığı',30,100)}${r('bl','Bulanıklık (yavaşlatabilir)',0,20)}
+ <label class="f">Tema efektini kapat (kar / kıvılcım)<input type="checkbox" data-k="fxk" ${TH.fxk?'checked':''}></label>
  <label class="f">Video hareketsiz (pil tasarrufu)<input type="checkbox" data-k="p" ${TH.p?'checked':''}></label>
  <p class="muted" style="font-size:13px">Arka plan dosyası yalnızca bu cihazda saklanır; renkler ve ayarlar hesabına kaydedilir. Uygulama arka plana geçince video otomatik durur.</p>
  <button class="btn g" id="ex">⬇ Temayı dışa aktar</button> <button class="btn g" id="im">⬆ İçe aktar</button><input type="file" id="tf" accept=".json" hidden></div>`;
@@ -79,7 +80,7 @@ function vTheme(){
 
 // ---- Tema arka plan efektleri (kod ile çizilir; dosya/telif yok): 'kar' = yağan kar + dağ siluetleri, 'kor' = yükselen kıvılcım + volkan silueti
 let fxC=null,fxK='',fxRaf=0,fxP=[],fxR=null;
-function stopFx(){cancelAnimationFrame(fxRaf);fxRaf=0;fxC&&fxC.remove();fxC=null;fxK='';fxP=[];fxR=null;window.removeEventListener('resize',fxSize)}
+function stopFx(){stopYil();cancelAnimationFrame(fxRaf);fxRaf=0;fxC&&fxC.remove();fxC=null;fxK='';fxP=[];fxR=null;window.removeEventListener('resize',fxSize)}
 function fxSize(){if(!fxC)return;const d=Math.min(devicePixelRatio||1,1.5),w=innerWidth,h=innerHeight;fxC.width=Math.round(w*d);fxC.height=Math.round(h*d);fxC.dataset.d=d;fxR=ridges(fxK,fxC.width,fxC.height)}
 function ridges(k,w,h){ // statik silüet katmanları: bir kez çizilir
  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
@@ -88,6 +89,7 @@ function ridges(k,w,h){ // statik silüet katmanları: bir kez çizilir
  else{layer(.82,.2,1.1,'rgba(40,16,12,.7)',2);layer(.92,.1,1.6,'rgba(18,8,6,.9)',5);const g=x.createRadialGradient(w*.5,h,0,w*.5,h,h*.8);g.addColorStop(0,'rgba(224,86,46,.22)');g.addColorStop(1,'rgba(224,86,46,0)');x.fillStyle=g;x.fillRect(0,0,w,h)}
  return c}
 function startFx(kind){
+ if(kind=='yil'){if(calm()){stopFx();return}if(!yC)startYil();return}
  if(kind!='kar'&&kind!='kor'||calm()){stopFx();return}
  if(fxC&&fxC.isConnected&&fxK==kind)return;
  stopFx();const bg=$('#bg');if(!bg)return;
@@ -128,3 +130,46 @@ async function ozelSil(id){
 async function loadOzel(){
  try{for(const o of lsGet('ozel')||[]){const b=await get('blobs','yol:'+o.id);if(!b)continue;KediArt.addCustom(o.id,o.name,await createImageBitmap(b.blob));Kedi.addType(o.id)}
   if((lsGet('ozel')||[]).length)Kedi.sync(TH)}catch{}}
+
+// ---- Yılbaşı efekti: yağan kar yere birikir; fareyi basılı tutup kar yığınının üstünde sürükleyince kar dağılır
+let yC=null,yRaf=0,yF=[],yS=[],yPile=[],yDown=false,yPx=-999,yPy=-999,yLast=0;
+const YCOL=4;
+function yBase(){const b=document.getElementById('bar');return b&&b.offsetHeight?b.getBoundingClientRect().top:innerHeight}
+function ySize(){if(!yC)return;yC.width=innerWidth;yC.height=innerHeight;const n=Math.ceil(innerWidth/YCOL)+2,o=yPile;yPile=Array.from({length:n},(_,i)=>o[i]||0)}
+function yMove(e){yPx=e.clientX;yPy=e.clientY;if(yDown)yScatter()}
+function yDn(e){if(e.button===0){yDown=true;yPx=e.clientX;yPy=e.clientY;yScatter()}}
+function yUp(){yDown=false}
+function yScatter(){ // imlecin altındaki kar yığınını savur
+ const base=yBase(),R=70,c0=Math.max(0,Math.floor((yPx-R)/YCOL)),c1=Math.min(yPile.length-1,Math.ceil((yPx+R)/YCOL));
+ for(let c=c0;c<=c1;c++){const cx=c*YCOL,top=base-yPile[c];if(yPile[c]<=.5||Math.abs(yPy-top)>R*.9&&yPy<top-R*.4)continue;
+  const dx=cx-yPx,k=1-Math.min(1,Math.abs(dx)/R);if(k<=0)continue;
+  const take=Math.min(yPile[c],1.6+k*3.2);yPile[c]-=take;
+  if(yS.length<500&&Math.random()<.8)yS.push({x:cx+Math.random()*YCOL,y:top,vx:(dx/R)*3+(Math.random()-.5)*2.4,vy:-(1.5+Math.random()*4.5)*k-.6,r:.8+Math.random()*1.6,a:.9})}
+ // yığının altında (üstünde değilse) havadaki karları da it
+ for(const f of yF){const dx=f.x-yPx,dy=f.y-yPy;if(dx*dx+dy*dy<R*R){f.vx=(f.vx||0)+dx*.04;f.vy=-1}}
+}
+function startYil(){
+ if(yC)return;yC=document.createElement('canvas');yC.setAttribute('aria-hidden','true');yC.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:30';
+ document.body.appendChild(yC);yPile=[];ySize();
+ const mk=top=>({x:Math.random()*innerWidth,y:top?-8-Math.random()*40:Math.random()*innerHeight,r:.9+Math.random()*2.1,v:.35+Math.random()*.9,s:Math.random()*6.28,a:.5+Math.random()*.5,vx:0,vy:0});
+ yF=Array.from({length:Math.round(Math.min(260,innerWidth/5))},()=>mk(false));yS=[];
+ window.addEventListener('resize',ySize);window.addEventListener('pointermove',yMove,{passive:true});window.addEventListener('pointerdown',yDn,{passive:true});window.addEventListener('pointerup',yUp);window.addEventListener('blur',yUp);
+ const loop=t=>{yRaf=requestAnimationFrame(loop);if(document.hidden||t-yLast<16)return;const dt=Math.min((t-yLast)/16.7,3);yLast=t;
+  const x=yC.getContext('2d'),w=yC.width,h=yC.height,base=yBase();x.clearRect(0,0,w,h);
+  const MAXP=Math.min(70,h*.09);
+  for(const f of yF){f.y+=f.v*dt+(f.vy||0)*dt;f.x+=(Math.sin(t/1500+f.s)*.35+(f.vx||0))*dt;f.vx*=.95;f.vy=(f.vy||0)*.9;
+   const c=Math.min(yPile.length-1,Math.max(0,f.x/YCOL|0));
+   if(f.y>=base-yPile[c]){ // yere değdi: yığına ekle (yanlara da hafifçe yay)
+    const add=f.r*1.3;for(let k=-2;k<=2;k++){const j=c+k;if(j>=0&&j<yPile.length&&yPile[j]<MAXP)yPile[j]+=add*(1-Math.abs(k)*.3)}
+    Object.assign(f,mk(true))}
+   else if(f.x<-10)f.x=w+5;else if(f.x>w+10)f.x=-5;
+   x.fillStyle='rgba(255,255,255,'+f.a+')';x.beginPath();x.arc(f.x,f.y,f.r,0,6.283);x.fill()}
+  for(let i=yS.length-1;i>=0;i--){const p=yS[i];p.vy+=.14*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.a-=.012*dt;
+   if(p.a<=0||p.y>base+4){yS.splice(i,1);continue}
+   x.fillStyle='rgba(255,255,255,'+p.a.toFixed(2)+')';x.beginPath();x.arc(p.x,p.y,p.r,0,6.283);x.fill()}
+  // yığını yumuşatıp çiz
+  for(let c=1;c<yPile.length-1;c++){const a=(yPile[c-1]+yPile[c]*2+yPile[c+1])/4;yPile[c]+=(a-yPile[c])*.25}
+  x.beginPath();x.moveTo(0,base);for(let c=0;c<yPile.length;c++)x.lineTo(c*YCOL,base-yPile[c]);x.lineTo(w,base);x.closePath();
+  const g=x.createLinearGradient(0,base-MAXP,0,base);g.addColorStop(0,'rgba(255,255,255,.96)');g.addColorStop(1,'rgba(205,224,240,.9)');x.fillStyle=g;x.fill()};
+ yRaf=requestAnimationFrame(loop)}
+function stopYil(){if(!yC)return;cancelAnimationFrame(yRaf);yRaf=0;yC.remove();yC=null;yF=[];yS=[];yPile=[];window.removeEventListener('resize',ySize);window.removeEventListener('pointermove',yMove);window.removeEventListener('pointerdown',yDn);window.removeEventListener('pointerup',yUp);window.removeEventListener('blur',yUp)}
