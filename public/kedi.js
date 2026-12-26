@@ -4,7 +4,7 @@
 // Ayarlardan açılıp kapanır (tema: kd = göster, kl = seçili kediler, en fazla 3). Kediler tıklamayı engellemez.
 (() => {
   const KA = window.KediArt;
-  if (!KA) { window.Kedi = { say() { return false; }, addType() {}, delType() {}, sync() {}, types: [], max: 3, mouse() {} }; return; }
+  if (!KA) { window.Kedi = { say() { return false; }, addType() {}, delType() {}, sync() {}, types: [], max: 3, mouse() {}, hit() { return false; } }; return; }
   const TYPES = KA.types, IDS = TYPES.map(t => t[0]), MAX = 3, PX = 2, G = 1500;
   const SW = KA.N * PX, SH = KA.H * PX, FEET = 39 * PX;
   const rnd = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), pick = a => a[Math.random() * a.length | 0];
@@ -47,6 +47,8 @@
 #kedi .kp{pointer-events:none;animation:kp-up 1.3s ease-out forwards}
 #kedi .kz{animation-duration:2.4s;animation-name:kz-up}
 @keyframes kp-up{from{opacity:1;transform:translateY(0) scale(.7)}to{opacity:0;transform:translateY(-44px) scale(1.15)}}
+#kedi .ks{position:absolute;width:3px;height:3px;border-radius:50%;background:#f4f9ff;pointer-events:none;animation:ks-f var(--d,.9s) ease-in forwards}
+@keyframes ks-f{from{opacity:1;transform:translate(0,0)}to{opacity:0;transform:translate(var(--dx,0),var(--dy,30px))}}
 @keyframes kz-up{from{opacity:.95;transform:translate(0,0) scale(.8)}to{opacity:0;transform:translate(16px,-40px) scale(1.2)}}`;
 
   function ensureLayer() {
@@ -60,6 +62,37 @@
     const e = document.createElement('img'); e.src = imgs[kind]; e.className = 'kp' + (kind == 'z' ? ' kz' : '');
     e.style.cssText = `left:${x}px;top:${y}px;width:${kind == 'heart' ? 22 : kind == 'z' ? 18 : 16}px;height:auto;position:absolute`; layer.appendChild(e);
     setTimeout(() => e.remove(), kind == 'z' ? 2500 : 1400);
+  }
+
+  // kar taneleri savrulur (kartopu çarpması / silkelenme)
+  function snowBurst(x, y, n) {
+    if (!layer || calm()) return;
+    for (let i = 0; i < n; i++) {
+      const e = document.createElement('i'); e.className = 'ks';
+      e.style.cssText = `left:${Math.round(x + rnd(-14, 14))}px;top:${Math.round(y + rnd(-12, 12))}px;--dx:${Math.round(rnd(-34, 34))}px;--dy:${Math.round(rnd(14, 46))}px;--d:${rnd(.6, 1.1).toFixed(2)}s`;
+      layer.appendChild(e); setTimeout(() => e.remove(), 1200);
+    }
+  }
+  // üstü kar tutmuş kedi: siluetin üst kenarına beyaz kar şapkası çizer
+  function snowCap(g, W, H) {
+    const im = g.getImageData(0, 0, W, H), d = im.data;
+    for (let x = 0; x < W; x++) {
+      let y = 0; while (y < H && d[(y * W + x) * 4 + 3] < 200) y++;
+      if (y >= H || y > 34) continue;
+      const th = 1 + (x * 7 % 3 == 0 ? 1 : 0) + (x % 5 == 0 ? 1 : 0);
+      for (let k = 0; k < th && y + k < H; k++) { const i = ((y + k) * W + x) * 4; if (d[i + 3] < 200) break; d[i] = 244; d[i + 1] = 249; d[i + 2] = 255; }
+    }
+    g.putImageData(im, 0, 0);
+  }
+  const SNOW_T = 1.9;
+  // kartopu isabeti: (x,y) ekran koordinatı; kedi varsa tepki verir ve true döner
+  function hit(x, y) {
+    const c = cats.find(k => Math.abs(x - k.x) < 30 && y > k.y - 64 && y < k.y + 6); if (!c) return false;
+    snowBurst(x, y, 14); c.snow = 1;
+    if (c.st == 'air' || c.st == 'climb' || c.st == 'cling') return true;
+    if (c.st == 'chase') endMouse(false);
+    if (sug && sug.c === c) closeSug();
+    c.edge = 0; setSt(c, 'snow', SNOW_T); return true;
   }
 
   // ---- sayfadaki zeminleri (kutu üst kenarları, çizgiler) tara ----
@@ -296,6 +329,9 @@
         return { ...base, pose: 'curl', eyes: 'closed', breath: br, head: { dy: 1 } };
       }
       case 'pet': return { ...base, pose: 'sit', eyes: 'happy', mouth: 'closed', ear: 0, breath: 1, tail: { ph: tph(T, 7), sway: 26 } };
+      case 'snow': { const el = SNOW_T - c.t;
+        if (el < .5) return { ...base, pose: 'sit', eyes: 'closed', mouth: 'open', ear: 2, head: { dy: -2 }, breath: 1, tail: { ph: tph(T, 10), sway: 30 } };
+        return { ...base, pose: 'sit', eyes: 'closed', mouth: 'closed', ear: 2, head: { dx: Math.floor(T * 14) % 2 ? 3 : -3, dy: 3 }, tail: { ph: tph(T, 6), sway: 18 } }; }
       case 'walk': { const run = c.sp > 100; return { ...base, pose: 'stand', ph: Math.round((c.ph % 1) * 8) / 8, amp: run ? 6 : 5, lift: run ? 4 : 3.2, eyes: 'open', look: { x: 1, y: 0 }, pitch: run ? -1 : 0, tail: { ph: tph(T, 3), sway: run ? 8 : 12 } }; }
       case 'chase': return { ...base, pose: 'stand', ph: Math.round((c.ph % 1) * 8) / 8, amp: 7, lift: 4.8, pitch: 1, eyes: 'open', look: { x: 1, y: 0 }, tail: { a: 190, curl: 6, sway: 6, ph: tph(T, 5) } };
       case 'crouch': return { ...base, pose: 'stand', bob: 4, pitch: 2, eyes: 'open', look: { x: 1, y: 0 }, tail: { a: 175, curl: 4, sway: 30, ph: tph(T, 9) } };
@@ -392,19 +428,27 @@
         }
         break;
       }
+      case 'snow': {
+        c.t -= dt; const el = SNOW_T - c.t;
+        c.jx = el < .5 ? (Math.floor(el * 40) % 2 ? 2 : -2) : 0;
+        if (el > .5 && Math.random() < dt * 14) snowBurst(c.x + c.dir * rnd(-6, 6), c.y - 54, 1);
+        if (c.t <= 0) { c.jx = 0; c.snow = 0; snowBurst(c.x, c.y - 48, 10); setSt(c, 'groom', rnd(2, 3)); }
+        break;
+      }
       case 'cling': c.t -= dt; if (c.t <= 0) fall(c, -c.cl.side * 80, -160); break;
     }
     c.x = clamp(c.x, 0, innerWidth);
+    if (c.snow > 0 && c.st != 'snow') { c.snow -= dt / 25; if (c.snow <= 0) c.snow = 0; }
 
     // çiz
-    const Pz = pose(c, T), key = c.id + JSON.stringify(Pz);
+    const Pz = pose(c, T), key = c.id + JSON.stringify(Pz) + (c.snow > 0 ? 'S' : '');
     if (key !== c.key) {
       c.key = key; let s = cache.get(key);
       if (!s) { s = KA.draw(c.id, Pz); if (cache.size > 600) cache.clear(); cache.set(key, s); }
-      c.g.clearRect(0, 0, KA.N, KA.H); c.g.drawImage(s, 0, 0);
+      c.g.clearRect(0, 0, KA.N, KA.H); c.g.drawImage(s, 0, 0); if (c.snow > 0) snowCap(c.g, KA.N, KA.H);
     }
     c.cv.style.zIndex = Math.round(c.y);
-    c.cv.style.transform = `translate3d(${Math.round(c.x - SW / 2)}px,${Math.round(c.y - FEET)}px,0)${c.dir < 0 ? ' scaleX(-1)' : ''}`;
+    c.cv.style.transform = `translate3d(${Math.round(c.x - SW / 2 + (c.jx || 0))}px,${Math.round(c.y - FEET)}px,0)${c.dir < 0 ? ' scaleX(-1)' : ''}`;
   }
 
   function musicOn() {
@@ -470,5 +514,5 @@
     const el = bubble(c, `${msg}<div><button>${esc(yes)}</button><button class="g">Sonra</button></div>`, life || 30);
     const [b1, b2] = el.querySelectorAll('button'); b1.onclick = () => { closeSug(); onYes(); }; b2.onclick = closeSug; return true;
   }
-  window.Kedi = { say, addType(id) { if (!IDS.includes(id)) IDS.push(id); }, delType(id) { const i = IDS.indexOf(id); if (i >= 0) IDS.splice(i, 1); }, sync, types: TYPES, max: MAX, mouse: spawnMouse, _dbg: () => ({ suggest, cats, plats, mouse, travel: planTravel, climb: c => { c.plan = null; } }) };
+  window.Kedi = { say, addType(id) { if (!IDS.includes(id)) IDS.push(id); }, delType(id) { const i = IDS.indexOf(id); if (i >= 0) IDS.splice(i, 1); }, sync, types: TYPES, max: MAX, mouse: spawnMouse, hit, _dbg: () => ({ suggest, cats, plats, mouse, travel: planTravel, climb: c => { c.plan = null; } }) };
 })();
