@@ -53,8 +53,8 @@ function ozKart(d){
  return c;
 }
 function ozAc(yil){
- const d=ozHesap(yil);let el=$('#oz');if(el)el.remove();
- el=document.createElement('div');el.id='oz';
+ const d=ozHesap(yil);let el=$("#ozyk");if(el)el.remove();
+ el=document.createElement('div');el.id="ozyk";
  if(!d){el.innerHTML=`<div class="ozm"><button class="ozx" aria-label="Kapat">✕</button><div class="ozs"><small>${yil}</small><h1>Henüz yeterli veri yok</h1><p>Özet bu cihazda dinledikçe oluşur. Birkaç şarkı dinleyip tekrar bak.</p></div></div>`;document.body.append(el);el.querySelector('.ozx').onclick=()=>el.remove();return}
  const sl=ozSlaytlar(d);let i=0;
  el.innerHTML=`<div class="ozm"><button class="ozx" aria-label="Kapat">✕</button><div class="ozd">${sl.map(()=>'<i></i>').join('')}</div><div class="ozv"></div><button class="ozp" aria-label="Geri">‹</button><button class="ozn" aria-label="İleri">›</button></div>`;
@@ -71,7 +71,7 @@ function ozAc(yil){
 // Hangi yılın özeti şu an "çıkmış" sayılır: Aralık'ta o yıl, Ocak'ta bir önceki yıl
 const ozYil=()=>{const n=new Date(),m=n.getMonth();return m==11?n.getFullYear():m==0?n.getFullYear()-1:null};
 function ozKontrol(){
- const y=ozYil();if(!y||lsGet('ozetgor')==String(y))return;
+ const y=ozYil();if(!y||lsGet('ozetgor')==String(y)||!ozHesap(y))return;
  lsSet('ozetgor',String(y))
  try{window.Kedi&&Kedi.say(`${y} yıllık özetin hazır!`,'Gör',()=>ozAc(y),30)}catch{}
  ozAc(y);

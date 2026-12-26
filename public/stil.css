@@ -186,7 +186,7 @@ html.fx nav,html.fx main,html.fx #side,html.fx #bar{background:var(--s);backdrop
 .rzt{border:2px solid transparent;cursor:pointer;color:inherit}.rzt.on{border-color:var(--a)}.rzt.lk{cursor:default}
 #sc input[type=text]{background:var(--s);color:inherit;border:1px solid #fff2;border-radius:8px;padding:8px}.stabs{margin-bottom:10px}
 /* Yıllık özet */
-#oz{position:fixed;inset:0;z-index:99998;background:rgba(5,3,12,.82);display:flex;align-items:center;justify-content:center;padding:16px}
+#ozyk{position:fixed;inset:0;z-index:99998;background:rgba(5,3,12,.82);display:flex;align-items:center;justify-content:center;padding:16px}
 .ozm{position:relative;width:min(440px,100%);height:min(720px,100%);border-radius:24px;overflow:hidden;background:linear-gradient(160deg,#3b1d6e,#1a1030 60%,#6b3a12);color:#fff;display:flex;flex-direction:column}
 .ozv{flex:1;display:flex}.ozs{margin:auto;padding:32px 36px;width:100%;text-align:left}
 .ozs small{display:block;font-size:13px;letter-spacing:.14em;text-transform:uppercase;opacity:.7;margin-bottom:14px}
